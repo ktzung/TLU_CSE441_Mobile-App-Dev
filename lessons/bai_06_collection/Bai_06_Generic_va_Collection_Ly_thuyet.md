@@ -380,7 +380,15 @@ final tasks = decoded as List<StudyTask>; // sai: phần tử là maps
 
 Phải validate list/maps rồi map sang model. Cast không chuyển đổi dữ liệu; nó chỉ yêu cầu runtime kiểm tra assertion kiểu.
 
-## 16. Complexity và lựa chọn có căn cứ
+## 16. Complexity (Độ phức tạp thuật toán Big O) và lựa chọn
+
+Việc chọn sai cấu trúc dữ liệu khi thao tác với mảng lớn sẽ dẫn tới hiện tượng "Jank" (giật lag màn hình) trên Flutter vì nó chặn Main Isolate. 
+
+> [!WARNING]
+> **Deep Dive: Bản chất O(1) của Map/Set so với O(n) của List**
+> 
+> - Khi bạn gọi `tasks.contains(item)` trên một `List`, nó phải duyệt từng phần tử từ đầu đến cuối để so sánh. Độ phức tạp là **O(n)**. Nếu list có 10,000 phần tử, nó thực hiện tối đa 10,000 phép thử.
+> - Nhưng khi bạn gọi `tags.contains(item)` trên một `Set` (hoặc tra cứu Key trong `Map`), cấu trúc Hash sẽ biến Key thành một con số HashCode. Dựa vào con số này, nó nhảy "trực tiếp" tới ô nhớ chứa dữ liệu mà không cần duyệt ai cả. Độ phức tạp là **O(1)** (Chỉ tốn 1 phép tính).
 
 | Thao tác | List | Set/Map hash (trung bình) |
 |---|---:|---:|
@@ -390,7 +398,7 @@ Phải validate list/maps rồi map sang model. Cast không chuyển đổi dữ
 | insert đầu/giữa | O(n) | không theo vị trí |
 | sort | O(n log n) | materialize + sort |
 
-Complexity không phải lý do duy nhất. Với 20 tasks, list scan rõ có thể đủ. Map tốt khi uniqueness/lookup id là contract, không chỉ vì nhanh. Set tốt khi membership/uniqueness là ý nghĩa. Đừng duy trì ba indexes nếu chưa cần; chúng tạo consistency burden.
+Complexity không phải lý do duy nhất. Với 20 tasks, list scan O(n) rõ ràng có thể đủ nhanh. Tuy nhiên, nếu bạn xây dựng danh bạ điện thoại với hàng chục ngàn liên hệ, hãy chắc chắn dùng `Map` cho việc tìm kiếm bằng ID.
 
 Đo khi dữ liệu lớn. Pipeline nhiều lần duyệt có thể gộp thành một loop/fold khi hotspot thực; ưu tiên rõ và đúng trước.
 

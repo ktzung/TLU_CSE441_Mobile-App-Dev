@@ -116,6 +116,15 @@ Row(
 
 Remaining width được chia 3:2 sau non-flex children/gaps. `Expanded` tight; `Flexible(loose)` child có thể nhỏ hơn phần phân. Nếu Row nhận unbounded width, flex children không có “remaining finite” và lỗi.
 
+> [!WARNING]
+> **Deep Dive: BoxConstraints và Lỗi "Unbounded Height/Width"**
+> 
+> Một quy tắc tối thượng trong Flutter: **"Constraints go down. Sizes go up. Parent sets position."**
+> - **Constraints (Giới hạn):** Parent nói với Child: *"Con có thể rộng từ 0 đến 300px, cao từ 100 đến 500px"*. (Đây là `BoxConstraints`).
+> - **Size (Kích thước):** Child tự quyết định kích thước của nó dựa trên giới hạn đó: *"Vậy con sẽ rộng 200px, cao 150px"*.
+> - Vấn đề nảy sinh khi Parent cho một **unbounded constraint** (vô hạn). Ví dụ: Một `ListView` hoặc một `Column` nằm trong `SingleChildScrollView` sẽ nói với Child: *"Con muốn cao bao nhiêu tùy thích"*. Nếu Child bên trong lại là một `ListView` khác (cũng cố gắng phình to hết mức có thể), cả hai sẽ giằng co dẫn đến lỗi **RenderBox was not laid out** hoặc **unbounded height**. 
+> - *Cách khắc phục:* Đặt Child vào một `Expanded`, `Flexible` hoặc cho nó một chiều cao cố định (`SizedBox`).
+
 MainAxisAlignment chỉ phân phối **free space sau layout**, không cứu children overflow. `spaceBetween` với text dài vẫn overflow.
 
 Ở compact, cùng panels chuyển Column. Đừng copy markup; tái sử dụng panel components, đổi composition. Flex lồng sâu có thể khó đọc; tách widgets có tên.
@@ -242,6 +251,13 @@ CustomScrollView(
 ```
 
 Box widget dùng box constraints; sliver dùng sliver constraints/geometry. `SliverToBoxAdapter` cầu nối một box. Không bọc danh sách dài thành một adapter+Column, vì mất lazy benefit.
+
+> [!NOTE]
+> **Deep Dive: Hiểu đúng về Sliver**
+> 
+> "Sliver" trong tiếng Anh nghĩa là "một mảnh cắt mỏng". Trong Flutter, Sliver là một phần của vùng cuộn (`Scrollable area`).
+> Điểm khác biệt lớn nhất giữa Box Protocol (như `Container`, `Row`) và Sliver Protocol là cách tính toán. Box chỉ quan tâm đến Width và Height. Còn Sliver quan tâm đến **Scroll Offset** (bạn cuộn được bao nhiêu rồi) và **Paint Extent** (phần hiển thị trên màn hình hiện tại).
+> Đó là lý do Sliver có thể làm được những hiệu ứng cuộn mượt mà như `SliverAppBar` (cuộn lên thì thanh tiêu đề thu nhỏ dần rồi biến mất) hay gộp nhiều danh sách (Grid và List) cuộn chung một thanh cuộn mà vẫn giữ được tính năng **Lazy Loading**.
 
 Sliver đáng dùng khi header/grid/list cần cùng một scroll. Với page đơn giản, ListView đủ; đừng tăng complexity không cần.
 

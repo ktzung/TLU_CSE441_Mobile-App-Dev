@@ -69,9 +69,27 @@ Không khai mutable field trực tiếp trong StatefulWidget. Không giữ Build
 
 Framework có thể tạo widget object mới thường xuyên nhưng reuse State; đây là lý do initialize từ widget trong initState và xử lý updates trong didUpdateWidget nếu contract cần.
 
-## 5. Lifecycle theo thứ tự
+## 5. Lifecycle theo thứ tự (Deep Dive)
 
-Luồng phổ biến:
+Vòng đời của một `StatefulWidget` là chuỗi sự kiện từ lúc nó sinh ra đến khi bị hủy diệt. Hiểu rõ nó giúp bạn tránh rò rỉ bộ nhớ (Memory Leak) hoặc gọi UI khi nó đã chết.
+
+> [!TIP]
+> **Deep Dive: 3 Giai đoạn cốt lõi của Vòng Đời Widget**
+> 
+> 1. **Khởi tạo (Birth):**
+>    - `createState()`: Tạo ra object State.
+>    - `initState()`: Được gọi **chỉ một lần duy nhất**. Thích hợp để cấp phát biến, đăng ký luồng (Stream) hay gán Controller (như `TextEditingController`). Không thể gọi `BuildContext` ở đây nếu nó liên quan đến cha.
+>    - `didChangeDependencies()`: Chạy ngay sau initState và khi các Widget tổ tiên (như `InheritedWidget` hay `Provider`) thay đổi dữ liệu.
+>
+> 2. **Sống & Phản ứng (Life):**
+>    - `build()`: Có thể được gọi hàng nghìn lần (khi `setState` chạy, màn hình xoay, hoặc bàn phím bật lên). Tuyệt đối không làm việc nặng (API call, parse JSON) trong hàm này.
+>    - `didUpdateWidget(oldWidget)`: Khi Widget cha render lại và truyền biến số mới vào (Ví dụ: ID người dùng bị đổi), Flutter sẽ gọi hàm này để bạn kiểm tra cái gì đã đổi.
+>
+> 3. **Hủy diệt (Death):**
+>    - `deactivate()`: Khi Widget bị gỡ ra khỏi cây, nhưng vẫn có thể được gắn lại.
+>    - `dispose()`: Khép lại mọi thứ. **Bắt buộc** phải gọi `.dispose()`, `.cancel()` cho mọi Controller, Animation, hay Stream ở đây để trả lại bộ nhớ cho hệ điều hành.
+
+Luồng tổng quát:
 
 ```text
 createState

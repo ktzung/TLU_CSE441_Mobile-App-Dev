@@ -282,9 +282,15 @@ Không mở dialog lặp nếu back nhiều lần; guard `_isConfirming`. Test s
 
 URL `/tasks/T01/edit` phải parse segments, decode, validate và tạo stack phù hợp:
 
-```text
-cold start → Shell(Tasks) + Detail(T01) + Edit(T01)
-```
+> [!NOTE]
+> **Deep Dive: Bản chất của Deep Link**
+> 
+> Deep Link cho phép hệ điều hành (iOS/Android) mở trực tiếp ứng dụng của bạn và đi thẳng vào một màn hình cụ thể thông qua một URL (ví dụ: `https://student.edu/tasks/T01`).
+> 
+> Điều quan trọng ở đây không phải là mở được màn hình `T01`, mà là **lịch sử điều hướng (Back Stack)**. Nếu người dùng mở Deep Link, họ đang ở màn hình Chi tiết (Detail). Khi họ bấm nút "Back", chuyện gì sẽ xảy ra? 
+> Nếu bạn chỉ `push` thẳng màn hình Detail vào ngăn xếp rỗng (cold start), nút Back sẽ thoát ứng dụng! Trải nghiệm đúng phải là:
+> `cold start → Shell(Home) → Task List → Detail(T01)`
+> Flutter Router API (hay `go_router`) giúp bạn khai báo cấu trúc này, đảm bảo khi nhận Deep Link, toàn bộ Back Stack được dựng lên chuẩn xác.
 
 Hoặc trực tiếp Edit với back về Tasks, tùy policy. Nếu chỉ route Edit, back thoát app là trải nghiệm bất ngờ.
 
@@ -305,6 +311,12 @@ Test slash thừa, URL encoding, missing segment, invalid id, query. Deep link k
 ## 16. Navigator 1.0 và Router/declarative navigation
 
 Navigator imperative phù hợp flow local: callbacks push/pop. Router API/declarative mô tả pages từ app navigation state/location và đồng bộ browser/deep links/back tốt hơn:
+
+> [!WARNING]
+> **Deep Dive: Imperative (Mệnh lệnh) vs Declarative (Khai báo) Routing**
+> 
+> - **Imperative (Navigator 1.0):** Bạn ra lệnh cho Flutter *"Hãy đẩy màn hình B lên trên màn hình A"* (`Navigator.push(B)`). Đây là cách tiếp cận tĩnh. Rất khó để tái tạo lại trạng thái điều hướng nếu bạn có Deep Link phức tạp hoặc Web URL.
+> - **Declarative (Router API / Navigator 2.0):** Bạn nói với Flutter *"Trạng thái hiện tại của app là đang xem Task T01. Đây là danh sách các màn hình cần hiển thị: `[Home, TaskList, TaskDetail(T01)]`"*. Khớp hoàn toàn với triết lý `UI = f(State)`. Router tự so sánh (diff) danh sách cũ và mới để biết phải pop hay push màn hình nào.
 
 ```text
 NavigationState → List<Page> → Navigator

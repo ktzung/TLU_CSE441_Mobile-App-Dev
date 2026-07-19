@@ -86,6 +86,13 @@ Compile-time type quyết định member nào được phép gọi; runtime type
 3. Method override của CardPayment được gọi.
 4. Kết quả trả về caller.
 
+> [!NOTE]
+> **Deep Dive: Cơ chế Virtual Method Table (V-Table)**
+> 
+> Tại sao Runtime lại biết phải gọi hàm `calculateFee` của `CardPayment` chứ không phải của `PaymentMethod`? 
+> Đó là nhờ cơ chế **V-Table (Virtual Method Table)**. Dưới nắp ca-pô (Under-the-hood), mỗi khi bạn tạo một Class có các phương thức có thể bị ghi đè (override), trình biên dịch Dart sẽ tạo ra một mảng ngầm chứa con trỏ (pointers) trỏ tới các hàm thực tế của class đó.
+> Khi biến `method` (kiểu `PaymentMethod`) nhưng chứa object `CardPayment` gọi hàm, hệ thống sẽ tra cứu V-Table của object thực tế (V-Table của `CardPayment`) và gọi đúng địa chỉ hàm đã được override. Nhờ V-Table, đa hình hoạt động mượt mà dù phải trả giá bằng một chi phí cực nhỏ (overhead) cho việc tra cứu mảng ở runtime.
+
 `@override` không bắt buộc runtime nhưng giúp analyzer bắt sai tên/chữ ký. Không overload theo kiểu tham số như Java; Dart chọn method theo tên, optional/named parameters và type system.
 
 ## 5. Abstract class và abstract member
@@ -294,7 +301,16 @@ class DebugCardPayment extends CardPayment with TransactionLogging { ... }
 
 `on PaymentMethod` yêu cầu host có interface/member cần dùng. Mixin không có generative constructor và không nên trở thành nơi giấu state/lifecycle phức tạp khó thấy.
 
-Ví dụ thực tế Flutter: nhiều State classes dùng mixin như ticker provider. Mixin hợp capability có implementation dùng lại; interface chỉ contract; composition dùng collaborator có identity/dependency/lifecycle riêng.
+Ví dụ thực tế Flutter: nhiều State classes dùng mixin như ticker provider. 
+
+> [!WARNING]
+> **Deep Dive: Ranh giới sinh tử giữa Interface (`implements`) và Mixin (`with`)**
+> 
+> Điểm chung là cả hai đều cho phép bạn tái sử dụng trên nhiều Class mà không bị trói buộc bởi hệ thống đơn kế thừa (Single Inheritance). Nhưng sự khác biệt cốt lõi là:
+> - **Interface (`implements`)**: Chỉ cung cấp **Hợp đồng (Contract)**. Nó bắt buộc Class của bạn phải tự viết code thực thi (implementation). Dùng khi bạn muốn định nghĩa các loại cổng thanh toán khác nhau nhưng logic bên trong hoàn toàn khác biệt.
+> - **Mixin (`with`)**: Cung cấp cả **Hợp đồng lẫn Code thực thi (Implementation)**. Dùng khi bạn có một khối logic chung (như Tracking, Animation) muốn "tiêm" thẳng vào nhiều Class khác nhau mà không phải viết lại mã.
+> 
+> *Quy tắc ngón cái:* Đừng bao giờ dùng Mixin để định nghĩa một Object. Mixin chỉ đóng vai trò như "gia vị" thêm thắt khả năng cho một Object chính.
 
 Nếu logging cần cấu hình, sink, redaction và test, injected `Logger` thường tốt hơn mixin vì dependency tường minh.
 

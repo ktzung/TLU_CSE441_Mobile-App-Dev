@@ -203,6 +203,17 @@ final decoded = jsonDecode(text);
 
 JSON RFC dùng Unicode/UTF encodings; API thường UTF-8. `utf8.decode` mặc định báo malformed; không `allowMalformed: true` rồi che corruption trừ policy.
 
+> [!NOTE]
+> **Deep Dive: Parse JSON khổng lồ với Isolate (Concurrency)**
+> 
+> Nếu server trả về một cục JSON vài Megabytes, hàm `jsonDecode()` sẽ ngốn rất nhiều CPU. Do Dart chạy đơn luồng, việc parse này chặn đứng Event Loop, khiến mọi animation trên UI bị khựng lại (Jank/Stutter).
+> Giải pháp: Đẩy việc parse JSON sang một luồng khác bằng **Isolate**.
+> Từ Dart 2.15, bạn có thể dùng hàm `compute` (hoặc `Isolate.run()`) rất dễ dàng:
+> ```dart
+> final parsed = await Isolate.run(() => jsonDecode(text));
+> ```
+> Lưu ý: Chỉ dùng Isolate cho JSON rất lớn (thường > 1MB) vì bản thân việc tạo luồng mới cũng tốn một lượng chi phí nhỏ (overhead).
+
 Large payload streaming cần streamed response/decoder, không load all bytes. Notices nhỏ dùng Response đủ.
 
 Test `Response.bytes(utf8.encode('...tiếng Việt...'), 200)`; đừng chỉ ASCII.
@@ -356,6 +367,13 @@ Respect Cache-Control/max-age/no-store/private. Sensitive notices/account cache 
 ETag also supports optimistic concurrency (`If-Match`) for updates, returning 412 on conflict.
 
 ## 21. Security và privacy
+
+> [!WARNING]
+> **Deep Dive: Đừng bao giờ tắt HTTPS và cái giá của TLS Handshake**
+> 
+> Lệnh `client.get(Uri.https(...))` không chỉ gửi text. Dưới nắp ca-pô, nó thực hiện quá trình bắt tay **TLS Handshake** cực kỳ phức tạp để đàm phán mã hóa và xác thực chứng chỉ (Certificate) của server.
+> Trên môi trường Dev, nếu server ảo của bạn chưa có chứng chỉ hợp lệ (Self-signed), ứng dụng sẽ báo lỗi `CERTIFICATE_VERIFY_FAILED`. Nhiều lập trình viên sẽ "sửa nhanh" bằng cách ghi đè hàm `badCertificateCallback` để bỏ qua lỗi này. 
+> **Tuyệt đối không** mang đoạn code bypass đó lên Production (Release Mode), vì nó tạo ra lỗ hổng Man-in-the-Middle (MITM), tin tặc ở quán Cafe có thể giả mạo server của bạn đánh cắp mọi token, mật khẩu!
 
 - HTTPS; never disable certificate validation for production.
 - Secrets not source/query/log.

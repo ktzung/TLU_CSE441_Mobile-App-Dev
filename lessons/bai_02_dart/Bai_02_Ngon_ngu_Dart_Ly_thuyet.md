@@ -90,7 +90,7 @@ var amount = 25000; // Dart suy luận int
 
 `var` không có nghĩa biến đổi kiểu tùy ý; nó yêu cầu compiler suy luận kiểu từ vế phải.
 
-### 6.2. `var`, khai báo kiểu, `final` và `const`
+### 6.2. `var`, khai báo kiểu, `final` và `const` (Cấp phát bộ nhớ chuyên sâu)
 
 ```dart
 var total = 0.0;
@@ -101,14 +101,20 @@ final openedAt = DateTime.now();
 
 - Khai báo kiểu tường minh khi nó làm ý định rõ hoặc không có giá trị khởi tạo.
 - `var` phù hợp khi vế phải cho thấy kiểu rõ.
-- `final` gán một lần; giá trị có thể chỉ biết lúc chạy.
+- `final` gán một lần; giá trị có thể chỉ biết lúc chạy (runtime).
 - `const` là hằng compile-time; compiler phải biết giá trị trước khi chạy.
+
+> [!NOTE]
+> **Deep Dive: Canonicalized Instances của `const`**
+>
+> Tại sao Flutter lại khuyến khích dùng `const Widget` ở khắp mọi nơi? 
+> Khi bạn khai báo một biến là `const`, Dart không tạo ra nhiều vùng nhớ khác nhau cho cùng một giá trị. Nó áp dụng kỹ thuật **Canonicalization**. Nghĩa là nếu bạn gọi `const EdgeInsets.all(8)` 100 lần trong ứng dụng, Dart sẽ chỉ tạo ra **đúng 1 đối tượng duy nhất** trong bộ nhớ và dùng chung cho cả 100 chỗ. Điều này giúp giảm thiểu tối đa hiện tượng Rác bộ nhớ (Garbage Collection), làm cho ứng dụng Flutter mượt mà hơn rất nhiều. Khác với `final`, `final` vẫn tạo ra đối tượng mới trong bộ nhớ mỗi lần bạn gọi.
 
 `DateTime.now()` không thể const vì thời gian chỉ biết lúc chạy, nhưng final hợp lệ.
 `final List` không làm danh sách bất biến: ta không thể gán list khác nhưng vẫn có
 thể thêm phần tử. Muốn collection const, tạo `const <int>[...]`.
 
-### 6.3. Toán tử và biểu thức
+### 6.3. Toán tử và biểu thức (Cơ bản và Nâng cao)
 
 Biểu thức tạo giá trị. `+ - * / ~/ %` là toán tử số; `== != > >= < <=` so sánh;
 `&& || !` kết hợp logic; `=` gán; `+=` cộng rồi gán.
@@ -121,20 +127,42 @@ final isOverBudget = total > dailyBudget;
 
 `/` trả double; `~/` chia lấy phần nguyên; `%` lấy phần dư. Dùng ngoặc khi thứ tự
 không hiển nhiên. Không so double tính toán bằng `==` trong bài toán cần độ chính
-xác cao; sai số floating point sẽ được nhắc khi phù hợp.
+xác cao.
 
-### 6.4. Chuỗi và nội suy
+> [!TIP]
+> **Toán tử nâng cao (Advanced Operators):**
+> 
+> 1. **Cascade Operator (`..`)**: Cho phép thực hiện chuỗi các thao tác trên cùng một đối tượng.
+>    ```dart
+>    final list = [1, 2, 3]
+>      ..add(4)
+>      ..remove(1);
+>    ```
+> 2. **Spread Operator (`...`)**: Trải mảng. Rất hay dùng trong Flutter để nối các Widget List.
+>    ```dart
+>    final defaultItems = ['Sáng', 'Trưa'];
+>    final allItems = [...defaultItems, 'Tối'];
+>    ```
+
+### 6.4. Chuỗi, nội suy và Regex (Xử lý chuỗi nâng cao)
 
 ```dart
 final report = '$studentName đã chi ${total.toStringAsFixed(0)} đồng.';
 ```
 
 `$name` chèn biến; `${expression}` chèn biểu thức. `toStringAsFixed(0)` định dạng
-hiển thị, không thay đổi giá trị total. Tách dữ liệu khỏi trình bày giúp sau này
-đổi cách hiển thị mà không sửa phép tính.
+hiển thị. Tách dữ liệu khỏi trình bày giúp dễ bảo trì.
 
 Chuỗi nhiều dòng dùng ba dấu nháy. Raw string `r'...'` không xử lý escape/interpolation,
-phù hợp pattern/đường dẫn đặc biệt. Đừng nối chuỗi dài bằng nhiều `+` nếu nội suy rõ hơn.
+phù hợp khai báo pattern Regex.
+
+> [!TIP]
+> **Biểu thức chính quy (Regex):**
+> Trong thực tế, dữ liệu người dùng nhập vào thường phải kiểm tra định dạng. Dart sử dụng lớp `RegExp`.
+> ```dart
+> final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+> bool isValid = emailRegex.hasMatch('test@tlu.edu.vn'); // Trả về true
+> ```
 
 ### 6.5. Rẽ nhánh bằng `if`, toán tử ba ngôi và `switch`
 
@@ -173,9 +201,9 @@ khi cần chỉ số. `while` lặp khi chưa biết trước số lần và đi
 tránh nhiều điểm thoát làm luồng khó theo dõi. Vòng vô hạn thường do điều kiện không
 bao giờ false hoặc quên cập nhật biến điều khiển.
 
-### 6.7. Null safety
+### 6.7. Null Safety Chuyên sâu
 
-Trong đời sống, ghi chú có thể vắng. Dart phân biệt kiểu không null và nullable:
+Dart phân biệt kiểu không null và nullable (Có thể rỗng):
 
 ```dart
 String requiredTitle = 'Ăn sáng';
@@ -185,16 +213,25 @@ print(optionalNote?.length ?? 0);
 
 `String` không nhận null; `String?` có thể. `?.` chỉ gọi nếu khác null; `??` cung
 cấp giá trị thay thế. Toán tử `!` nói “tôi chắc chắn không null” nhưng không kiểm
-chứng; nếu sai, chương trình lỗi runtime. Người mới nên ưu tiên kiểm tra hoặc `??`.
+chứng; nếu sai, chương trình ném ngoại lệ `NullThrownError` và **làm sập (crash) ứng dụng**.
 
 ```dart
 if (optionalNote != null) {
-  print(optionalNote.length); // được promote thành String trong nhánh
+  print(optionalNote.length); // Được promote thành String
 }
 ```
 
-Null khác chuỗi rỗng. Null nghĩa vắng giá trị; `''` là một chuỗi tồn tại nhưng không
-có ký tự. Quy tắc nghiệp vụ quyết định trường hợp nào hợp lệ.
+> [!WARNING]
+> **Deep Dive: `late` keyword và Definite Assignment Analysis**
+>
+> Đôi khi bạn không thể khởi tạo giá trị cho một biến không-null ngay lúc khai báo (ví dụ: biến phụ thuộc vào kết quả của API hoặc hàm `initState`). Lúc này ta dùng từ khóa `late`:
+> ```dart
+> late String greeting;
+> // Nếu gọi print(greeting) ở đây -> LỖI RUNTIME vì chưa gán!
+> greeting = 'Xin chào';
+> print(greeting); // Hợp lệ
+> ```
+> Trình biên dịch của Dart rất thông minh, nó sử dụng thuật toán **Definite Assignment Analysis** để quét dọc theo luồng code của bạn. Nếu nó phát hiện có bất kỳ luồng (nhánh if/else) nào mà biến chưa được gán giá trị trước khi đem ra đọc, nó sẽ báo lỗi Compile-time ngay lập tức, ngăn chặn sập ứng dụng từ trong trứng nước.
 
 ### 6.8. Ép kiểu, chuyển đổi và nhập/xuất
 

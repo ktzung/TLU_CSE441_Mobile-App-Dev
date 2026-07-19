@@ -18,7 +18,7 @@ Trước khi bắt đầu bất kỳ task nào, đọc các tài liệu tham chi
 
 ## Tasks
 
-- [-] 1. Tạo Phiếu thông tin và tự kiểm tra cho Bài 01
+- [x] 1. Tạo Phiếu thông tin và tự kiểm tra cho Bài 01
   - Đọc `lessons/bai_01_gioi_thieu_flutter/Bai_01_Gioi_thieu_Flutter_Ly_thuyet.md` để nắm nội dung chính xác.
   - Tạo file mới: `lessons/bai_01_gioi_thieu_flutter/Phieu_thong_tin_va_tu_kiem_tra_Bai_01.md`
   - Mục **Thông tin bài học:** thời lượng, tiên quyết, công cụ, sản phẩm, vị trí, chuẩn đầu ra đo được — lấy từ phần 1 bài giảng Bài 01.
@@ -26,7 +26,7 @@ Trước khi bắt đầu bất kỳ task nào, đọc các tài liệu tham chi
   - Mục **Checklist và kết nối:** điều kiện đạt (chạy doctor, chạy app, giải thích widget tree) + vấn đề dẫn sang Bài 02 (dữ liệu hard-code).
   - _Requirements: 1.1, 1.5_
 
-- [~] 2. Tạo Phiếu thông tin và tự kiểm tra cho Bài 02
+- [x] 2. Tạo Phiếu thông tin và tự kiểm tra cho Bài 02
   - Đọc `lessons/bai_02_dart/Bai_02_Ngon_ngu_Dart_Ly_thuyet.md` để nắm nội dung chính xác.
   - Tạo file mới: `lessons/bai_02_dart/Phieu_thong_tin_va_tu_kiem_tra_Bai_02.md`
   - Mục **Thông tin bài học:** nhất quán với phần 1 bài giảng Bài 02.
@@ -34,7 +34,7 @@ Trước khi bắt đầu bất kỳ task nào, đọc các tài liệu tham chi
   - Mục **Checklist và kết nối:** điều kiện đạt + vấn đề dẫn sang Bài 03 (mã lặp → nhu cầu hàm).
   - _Requirements: 2.1, 2.5_
 
-- [~] 3. Tạo Phiếu thông tin và tự kiểm tra cho Bài 03
+- [x] 3. Tạo Phiếu thông tin và tự kiểm tra cho Bài 03
   - Đọc `lessons/bai_03_ham/Bai_03_Ham_trong_Dart_Ly_thuyet.md` để nắm nội dung chính xác.
   - Tạo file mới: `lessons/bai_03_ham/Phieu_thong_tin_va_tu_kiem_tra_Bai_03.md`
   - Mục **Thông tin bài học:** nhất quán với phần 1 bài giảng Bài 03.
@@ -42,14 +42,14 @@ Trước khi bắt đầu bất kỳ task nào, đọc các tài liệu tham chi
   - Mục **Checklist và kết nối:** điều kiện đạt + vấn đề dẫn sang Bài 04 (nhiều biến rời → nhu cầu lớp).
   - _Requirements: 3.1, 3.5_
 
-- [~] 4. Checkpoint — Kiểm tra 3 Phiếu thông tin
+- [x] 4. Checkpoint — Kiểm tra 3 Phiếu thông tin
   - Đọc lại cả 3 file phiếu vừa tạo.
   - Xác nhận mỗi file có đủ 3 mục bắt buộc.
   - Xác nhận câu hỏi tìm lỗi có đoạn code minh họa.
   - Xác nhận thông tin nhất quán với bài giảng tương ứng.
   - Ensure all files created correctly, ask the user if questions arise.
 
-- [~] 5. Tạo Đáp án cho Bài/Lab 01
+- [ ] 5. Tạo Đáp án cho Bài/Lab 01
   - Tạo thư mục (nếu chưa có) và file: `answer_keys/bai_01/Dap_an_Bai_01_va_Lab_01.md`
   - **Đáp án câu hỏi trọng tâm:** 5–6 câu hỏi lý thuyết bài 01 (widget/runApp/hot reload/state).
   - **Khung lời giải bài tập bốn mức:** dựa vào phần 14 của bài giảng Bài 01 (Mức 1: đổi tên/icon/seedColor; Mức 2: Column còn thiếu; Mức 3: thẻ chào câu lạc bộ; Mức 4: counter/tách widget).

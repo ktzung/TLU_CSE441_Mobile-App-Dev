@@ -89,6 +89,13 @@ Label không chỉ hint; hint biến mất khi nhập. Helper/error text làm fi
 
 Không dùng cả `controller` và `initialValue` trên TextFormField; controller text là initial. Chọn một pattern.
 
+> [!TIP]
+> **Deep Dive: Bàn phím ảo (Virtual Keyboard) và FocusNode**
+> 
+> Bàn phím ảo trên mobile là một cửa sổ độc lập (Window) vẽ đè lên ứng dụng của bạn. Khi bàn phím bật lên, hệ thống phải co rút Layout của bạn lại (ViewInsets).
+> Việc quản lý khi nào bàn phím bật lên/ẩn đi được điều khiển qua `FocusNode`. 
+> Mỗi `TextField` có một FocusNode. Khi Node này được "Request Focus", framework gọi hệ điều hành bung bàn phím. Khi ấn chỗ trống trên màn hình, bạn gọi `FocusScope.of(context).unfocus()` để rút Focus khỏi Node, tự động ẩn bàn phím. Đừng bao giờ quên `.dispose()` FocusNode nếu không muốn bị rò rỉ bộ nhớ.
+
 ## 6. Form và GlobalKey
 
 ```dart
@@ -108,6 +115,13 @@ final valid = _formKey.currentState!.validate();
 ```
 
 Key phải tạo một lần trong State, không build; tạo lại làm FormState/field state reset. `validate()` gọi validators và rebuild error states; trả bool. `save()` gọi onSaved, không tự validate. `reset()` reset FormFields về initial; controller ngoài có thể cần reset text riêng tùy pattern.
+
+> [!WARNING]
+> **Deep Dive: GlobalKey - "Ma Thuật" Đắt Tiền**
+> 
+> Bình thường, Widget A không thể thọc tay sang Widget B để đọc dữ liệu nếu chúng ở 2 nhánh khác nhau của cây. `GlobalKey` hoạt động giống như một chiếc biển số định danh duy nhất trên toàn ứng dụng.
+> Khi bạn gán `GlobalKey<FormState>` cho cái Form, bạn có thể đứng từ bất kỳ đâu, gọi cộc lốc `_formKey.currentState!.validate()` để kích hoạt logic bên trong Form.
+> Tại sao lại gọi là "đắt tiền"? Việc gắn GlobalKey bắt Flutter phải lùng sục toàn bộ cây để đảm bảo khóa này là duy nhất, và nếu Widget di chuyển, nó kéo theo cả mảng State khổng lồ. Do đó, chỉ dùng GlobalKey cho Form hoặc các trường hợp cực kỳ đặc thù, tuyệt đối không lạm dụng nó để làm State Management.
 
 GlobalKey là công cụ có chi phí/coupling; Form là use case chuẩn. Không dùng GlobalKey để điều khiển arbitrary children nếu callback/controller đủ.
 

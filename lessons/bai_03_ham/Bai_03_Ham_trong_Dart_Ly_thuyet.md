@@ -123,15 +123,16 @@ bool isValidScore(double score) => score >= 0 && score <= 10;
 không nhồi điều kiện dài để giảm số dòng. Thân `{}` phù hợp validation nhiều bước,
 biến trung gian hoặc log.
 
-### 6.5. Anonymous function và callback
+### 6.5. Khái niệm First-class functions, Anonymous function và Callback
+
+Trong Dart, hàm được coi là **First-class citizen (Công dân hạng nhất)**. Điều này có nghĩa là hàm cũng chỉ là một giá trị (giống như số hay chuỗi). Bạn có thể gán hàm cho một biến, truyền hàm vào một hàm khác (làm đối số), hoặc trả về một hàm từ một hàm khác.
 
 ```dart
 final scores = <double>[6, 8, 9];
 final rounded = scores.map((score) => score.round()).toList();
 ```
 
-`(score) => ...` là hàm không tên, dùng tại chỗ. `map` nhận nó như callback và gọi
-một lần cho mỗi phần tử. Hàm là value: có thể gán biến, truyền đối số và trả về.
+`(score) => ...` là một hàm không tên (Anonymous function), dùng tại chỗ. Hàm `map` nhận hàm này như một đối số (Callback) và gọi lại nó cho mỗi phần tử.
 
 ```dart
 List<String> createReports(
@@ -140,25 +141,27 @@ List<String> createReports(
 ) => scores.map((score) => '$score: ${classify(score)}').toList();
 ```
 
-Kiểu callback đọc từ trong ra: hàm nhận double, trả String. Callback giúp thay chính
-sách xếp loại mà không sửa luồng tạo báo cáo. Không dùng callback nếu gọi trực tiếp
-đơn giản đã rõ; trừu tượng quá sớm cũng làm khó học.
+Kiểu callback `String Function(double)` đọc từ trong ra: hàm nhận double, trả String. Callback giúp thay đổi hành vi xếp loại từ bên ngoài mà không phải sửa logic bên trong hàm `createReports`.
 
-### 6.6. Phạm vi biến
+### 6.6. Phạm vi biến và Closure (Deep Dive)
 
-Biến local chỉ tồn tại trong block/hàm. Top-level tồn tại rộng và dễ tạo phụ thuộc
-ẩn. Hàm anonymous có thể “capture” biến ở scope ngoài (closure).
+Biến local chỉ tồn tại trong block/hàm. Top-level tồn tại rộng và dễ tạo phụ thuộc ẩn. 
 
-```dart
-double makeBonusAdder(double bonus, double score) {
-  final adjusted = score + bonus;
-  return adjusted.clamp(0, 10);
-}
-```
+> [!NOTE]
+> **Deep Dive: Closure và rò rỉ bộ nhớ (Memory Leak)**
+> 
+> Khái niệm **Closure** chỉ việc một hàm con ghi nhớ (capture) môi trường xung quanh nó (các biến bên ngoài) tại thời điểm nó được tạo ra, ngay cả khi hàm cha đã kết thúc.
+> ```dart
+> Function makeAdder(int addBy) {
+>   // Biến addBy sẽ được closure "bắt" lại
+>   return (int i) => i + addBy; 
+> }
+> final add2 = makeAdder(2);
+> print(add2(3)); // Ra 5. Mặc dù makeAdder đã chạy xong, addBy (2) vẫn sống trong add2.
+> ```
+> Cảnh báo: Việc Closure giữ lại context này rất mạnh mẽ nhưng nếu bạn vô tình capture các đối tượng quá lớn (ví dụ cả một màn hình `BuildContext`), nó sẽ không bị thu hồi bởi Garbage Collector, dẫn đến **rò rỉ bộ nhớ (Memory Leak)** cực kỳ nghiêm trọng trong Flutter.
 
-Không đọc/ghi biến global `currentScore` nếu score có thể truyền vào. Input rõ làm
-hàm dễ hiểu và test. Biến cùng tên ở scope trong có thể shadow biến ngoài; analyzer
-có thể cảnh báo và người đọc dễ nhầm.
+Khi viết hàm, **tuyệt đối không đọc/ghi biến global**. Input rõ ràng thông qua tham số làm hàm dễ hiểu, thuần khiết (Pure function) và dễ viết Unit Test hơn.
 
 ### 6.7. Phân rã và trách nhiệm
 

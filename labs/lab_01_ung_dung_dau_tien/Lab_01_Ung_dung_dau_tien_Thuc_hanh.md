@@ -317,6 +317,28 @@ flutter analyze
 Format chuẩn hóa trình bày. Analyze kiểm tra lỗi kiểu, API và lint mà chưa cần chạy
 mọi luồng. Kết quả đạt: `No issues found!`.
 
+### BƯỚC 7 – Quản lý tài nguyên tĩnh (Assets & Fonts) - Nâng cao
+
+**Mục tiêu:** Thêm phông chữ tùy chỉnh để thấy sự thay đổi cấu hình dự án.
+1. Mở file `pubspec.yaml`.
+2. Thêm thư viện `google_fonts` vào phần `dependencies`:
+   ```yaml
+   dependencies:
+     flutter:
+       sdk: flutter
+     google_fonts: ^6.1.0
+   ```
+3. Chạy lệnh `flutter pub get` trong terminal.
+4. Thêm import `import 'package:google_fonts/google_fonts.dart';` vào đầu file `main.dart`.
+5. Đổi `style` của `Text('Xin chào, An!')` thành `style: GoogleFonts.roboto(fontSize: 26, fontWeight: FontWeight.bold)`.
+6. Lưu và Hot Reload. Nếu phông chữ chưa đổi, hãy dùng **Hot Restart**.
+
+### BƯỚC 8 – Troubleshooting chuyên sâu: Bẫy cấu hình
+
+**Cố ý tạo lỗi:** Mở `pubspec.yaml`, xóa một khoảng trắng (space) ở trước chữ `google_fonts:` để làm sai thụt lề (indentation).
+Chạy `flutter pub get`. Bạn sẽ nhận được một Exception màu đỏ (ví dụ: `Error on line...`).
+**Bài học (Deep Dive):** File YAML sử dụng khoảng trắng để phân cấp. Việc sai thụt lề là lỗi phổ biến nhất của kỹ sư mới. Hãy luôn chú ý đến cây phân cấp (hierarchy) trong `pubspec.yaml`. Hãy sửa lại lỗi bằng cách thêm phím Space và chạy lại `flutter pub get`.
+
 ## 9. KIỂM THỬ SẢN PHẨM
 
 | Mã | Thao tác | Kết quả mong đợi |

@@ -76,9 +76,21 @@ Widget composition ưu tiên hơn subclassing widget sâu: tạo component từ 
 
 ## 5. Widget, Element và RenderObject
 
-- **Widget:** immutable configuration, có thể tạo lại.
-- **Element:** instance gắn widget vào vị trí cây, giữ lifecycle/BuildContext và liên kết state.
-- **RenderObject:** thực hiện layout, paint, hit testing khi widget tương ứng tạo render object.
+- **Widget:** Bản thiết kế (blueprint) tĩnh, rẻ tiền, có thể bị vứt đi và tạo lại liên tục ở tốc độ 60fps.
+- **Element:** Người quản lý (manager). Nó so sánh Widget cũ và mới, quyết định xem có nên giữ lại hay vứt đi. Nó cũng chính là `BuildContext` mà bạn hay dùng.
+- **RenderObject:** Cỗ máy thực sự. Nó làm công việc nặng nhọc: tính toán kích thước (Layout), vẽ lên màn hình (Paint), và bắt sự kiện chạm (Hit testing).
+
+> [!TIP]
+> **Deep Dive: Kiến trúc 3 Cây (Three Trees Architecture)**
+> 
+> Tại sao Flutter lại phức tạp hóa bằng 3 cây thay vì 1? Giả sử bạn có một nút bấm đổi màu từ Đỏ sang Xanh. Nếu chỉ có 1 cây, khi nút đổi màu, hệ thống sẽ phải vứt toàn bộ cấu trúc nút bấm cũ, cấp phát bộ nhớ mới, vẽ lại từ đầu -> Rất tốn kém (như cách DOM của web từng hoạt động).
+> 
+> Trong Flutter:
+> 1. Bạn tạo ra một `Widget` Đỏ.
+> 2. `Element` Tree được sinh ra, gắn với `RenderObject` Đỏ.
+> 3. Bạn đổi màu. Một `Widget` Xanh (mới tinh) được tạo ra.
+> 4. `Element` (người quản lý) nhìn thấy Widget Xanh và Đỏ có cùng "loại" (cùng là nút bấm), nó nói: *"À, không cần vứt cái `RenderObject` đi đâu, chỉ cần bảo nó đổi màu sơn thôi!"*.
+> 5. Vậy là `RenderObject` cũ tái sử dụng, bộ nhớ được tối ưu. Nhờ vậy Flutter đạt được 60FPS mượt mà!
 
 Khi build mới trả widget cùng runtimeType/key tại cùng vị trí, element thường được update thay vì thay mới. Nếu khác type/key, subtree có thể bị thay. Đây là nền cho keys và state preservation.
 

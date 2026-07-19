@@ -290,7 +290,14 @@ Không catch mọi lỗi ở repository và trả empty list: empty và failure 
 
 ## 15. State management là công cụ, không phải kiến trúc
 
-`setState`, ValueNotifier, ChangeNotifier, Provider, Riverpod, Bloc đều quản lý/phan phối state. Chúng không tự quyết định domain/data boundaries. Một Bloc gọi SharedPreferences trực tiếp và chứa JSON/UI vẫn có kiến trúc rối.
+`setState`, ValueNotifier, ChangeNotifier, Provider, Riverpod, Bloc đều quản lý/phân phối state. Chúng không tự quyết định domain/data boundaries. Một Bloc gọi SharedPreferences trực tiếp và chứa JSON/UI vẫn có kiến trúc rối.
+
+> [!NOTE]
+> **Deep Dive: Bản chất của Provider và InheritedWidget**
+> 
+> Dưới nắp ca-pô, hầu hết các thư viện quản lý trạng thái phổ biến như **Provider** hay **Riverpod** đều được xây dựng dựa trên một widget cốt lõi của Flutter là **`InheritedWidget`**. 
+> Bình thường, việc truyền dữ liệu từ Widget ông nội xuống Widget cháu chắt đòi hỏi bạn phải truyền qua từng Widget cha con ở giữa (gọi là Prop Drilling). `InheritedWidget` phá vỡ rào cản này bằng cách tạo ra một "đám mây dữ liệu" bao phủ các widget con của nó. 
+> Bất kỳ widget con nào cũng có thể với tay lên đám mây này (thông qua `BuildContext.dependOnInheritedWidgetOfExactType`) để lấy dữ liệu. Khi dữ liệu trên mây thay đổi, `InheritedWidget` sẽ tự động yêu cầu những widget con nào "đã lấy dữ liệu" phải `build` lại.
 
 Chọn theo scope và complexity:
 

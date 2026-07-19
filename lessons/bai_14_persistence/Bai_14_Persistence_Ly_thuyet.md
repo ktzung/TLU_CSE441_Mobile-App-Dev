@@ -307,6 +307,14 @@ Bài 15 nối remote notices cache. Conflict local/remote task cần timestamps/
 
 Plugin shared preferences variants có cache behavior. Nếu nhiều isolates/engine instances hoặc native code sửa store, cached values có thể stale; async non-cache API/read reload phù hợp hơn tùy package. Nhưng concurrent writers vẫn cần coordination và storage không phải message bus.
 
+> [!TIP]
+> **Deep Dive: Isolate vs Event Loop trong thao tác Database**
+> 
+> Nhớ lại Event Loop ở Bài 07: Dart chạy đơn luồng. Khi bạn gọi DB (I/O operation), hệ thống sẽ nhường Event Loop cho các tác vụ UI khác chạy trong lúc chờ ổ cứng ghi xong. Điều này giữ UI mượt mà mà **không cần** dùng đa luồng (Isolate).
+> 
+> Vậy khi nào cần Isolate? 
+> Nếu sau khi tải 100.000 dòng từ DB, bạn phải chạy một vòng lặp `for` để tính toán logic (CPU-bound operation) mất 1 giây. Event Loop sẽ bị nghẽn 1 giây, dẫn đến màn hình bị đơ (Jank). Lúc này, bạn mới cần bốc khối công việc nặng đó sang một **Isolate** riêng biệt bằng `Isolate.run()`. Nhớ quy tắc: I/O thì await, CPU thì Isolate.
+
 Không truy prefs trực tiếp từ nhiều layers/isolates. Một repository owner/serialization policy. Nếu background worker, dùng IPC/database designed concurrency và version checks.
 
 Luôn xác minh package docs/version; API evolving. Analyzer green không chứng minh multi-process consistency.

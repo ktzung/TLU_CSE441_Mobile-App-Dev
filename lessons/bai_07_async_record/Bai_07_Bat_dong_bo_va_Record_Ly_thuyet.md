@@ -54,21 +54,29 @@ print(text);
 
 Nếu chạy vòng lặp CPU nặng trong main isolate, UI vẫn đứng dù hàm đánh dấu `async` nhưng không có await hữu ích. Khi cần CPU parallelism, cân nhắc isolate/`compute` trong Flutter.
 
-## 4. Event loop và hàng đợi ở mức trực giác
+## 4. Kiến trúc Event Loop và Microtask Queue (Deep Dive)
 
-Dart isolate có event loop. Code synchronous hiện tại chạy tới khi trả về; sau đó event loop lấy việc tiếp theo. Microtask queue thường được xử lý trước event queue, vì vậy lạm dụng microtask có thể làm đói events.
+Dart hoạt động theo cơ chế **Single-Thread (Đơn luồng)** bên trong một Isolate. Nó quản lý các tác vụ bằng một **Event Loop (Vòng lặp sự kiện)** liên tục. 
+
+Event Loop ưu tiên kiểm tra hai hàng đợi:
+1. **Microtask Queue:** Dành cho các tác vụ cần làm ngay lập tức sau khi đoạn code đồng bộ hiện tại kết thúc (Ví dụ: Resolve một Future).
+2. **Event Queue:** Dành cho các sự kiện bên ngoài (I/O, Timer, chạm màn hình UI).
+
+> [!WARNING]
+> **Deep Dive: Quy tắc "Đói sự kiện" (Event Starvation)**
+> 
+> Event Loop LUÔN dọn sạch toàn bộ `Microtask Queue` trước khi chuyển sang xử lý một tác vụ bên `Event Queue`. Do đó, nếu bạn lạm dụng `scheduleMicrotask` hoặc có quá nhiều Future giải quyết liên tục, bạn có thể vô tình chặn luồng vẽ giao diện UI (nằm ở Event Queue), gây ra hiện tượng đơ app.
 
 ```dart
 void main() {
-  print('A');
-  Future(() => print('event'));
-  scheduleMicrotask(() => print('microtask'));
-  print('B');
+  print('A'); // Đồng bộ -> Chạy ngay
+  Future(() => print('event')); // Đẩy vào Event Queue
+  scheduleMicrotask(() => print('microtask')); // Đẩy vào Microtask Queue
+  print('B'); // Đồng bộ -> Chạy ngay
 }
 ```
 
-Kết quả điển hình:
-
+Kết quả in ra sẽ luôn là:
 ```text
 A
 B
@@ -76,9 +84,10 @@ microtask
 event
 ```
 
-Không cần thuộc mọi chi tiết scheduler để viết app, nhưng phải hiểu callback không chen vào giữa đoạn synchronous đang chạy. Một future complete sẽ lên lịch phần continuation; nó không “teleport” kết quả ngược thời gian.
+Không cần thuộc mọi chi tiết scheduler để viết app, nhưng phải hiểu callback không chen vào giữa đoạn synchronous đang chạy. 
 
-Tránh dựa vào thứ tự giữa các nguồn không có contract. Nếu order quan trọng, encode bằng await/queue/test thay vì hy vọng timing.
+> [!TIP]
+> Khi cần thực hiện một phép tính cực nặng tốn nhiều thời gian (như parse một file JSON khổng lồ 50MB, hay xử lý ảnh bộ lọc), `async`/`await` là KHÔNG ĐỦ vì nó vẫn chạy trên main thread và sẽ làm đơ UI. Lúc này, bạn phải bắt buộc chuyển tác vụ sang một **Isolate** khác (sử dụng hàm `compute` hoặc `Isolate.run` trong Flutter) để chạy song song thực sự (Parallelism).
 
 ## 5. Future: lời hứa có đúng một kết quả hoặc lỗi
 

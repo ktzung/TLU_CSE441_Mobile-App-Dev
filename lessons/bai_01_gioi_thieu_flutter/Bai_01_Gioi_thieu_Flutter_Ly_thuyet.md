@@ -112,18 +112,24 @@ với công nghệ web truyền thống. Ta chọn công cụ theo sản phẩm,
 nghiệm, ta có nên hứa 100% mã chung không? Không. Cần khảo sát plugin hoặc viết phần
 tích hợp riêng.
 
-### 6.2. SDK, framework và engine
+### 6.2. SDK, Framework, và Kiến trúc Engine (Deep Dive)
 
 Hãy hình dung một xưởng làm mô hình:
 
-- **SDK** là cả xưởng: dụng cụ, vật liệu, hướng dẫn và máy kiểm tra.
-- **Framework** là bộ khung/quy tắc lắp ráp mà ta viết mã dựa vào.
-- **Engine** là máy thực thi và vẽ kết quả ra bề mặt.
-- **Dart SDK** hiểu ngôn ngữ Dart, format, analyze và chạy mã.
+- **SDK (Software Development Kit)** là toàn bộ cơ sở hạ tầng của xưởng: dụng cụ (`flutter CLI`), vật liệu, hướng dẫn và máy kiểm tra.
+- **Framework (Mã Dart)** là bộ khung/quy tắc lắp ráp mà chúng ta tương tác trực tiếp. Framework cung cấp các thư viện như Material, Cupertino, Animation, và hệ thống Widget.
+- **Engine (Mã C/C++)** là động cơ vật lý nằm dưới cùng. Engine đảm nhận việc nói chuyện với hệ điều hành và phần cứng thiết bị.
 
-Khi gõ `flutter create`, ta dùng công cụ trong Flutter SDK. Khi viết `Scaffold`, ta
-dùng class của framework. Khi chữ, hình và animation xuất hiện, engine tham gia
-render. Bạn chưa cần nhớ chi tiết nội bộ engine; ta học sâu hơn khi nói về hiệu năng.
+> [!NOTE]
+> **Sự khác biệt cốt lõi (Under-the-hood):**
+> Khác với React Native sử dụng một "Cầu nối" (Bridge) để dịch mã JavaScript sang các thành phần giao diện Native (như `UIView` trên iOS), Flutter **không sử dụng giao diện của hệ điều hành**. 
+> 
+> Thay vào đó, Flutter Engine chứa một trình xuất đồ họa 2D (trước đây là **Skia**, hiện đang dần chuyển sang **Impeller** để tối ưu hóa trên GPU hiện đại). Flutter sẽ tự vẽ từng điểm ảnh (pixels) trực tiếp lên màn hình, tương tự như cách các game engine (Unity, Unreal) hoạt động. Điều này giúp Flutter loại bỏ độ trễ của cầu nối và đạt được tốc độ khung hình (FPS) cực cao.
+
+**Luồng Render Pipeline cơ bản:**
+1. **Dart Framework** nhận sự kiện người dùng và tính toán cây giao diện (Widget Tree).
+2. Framework biến cây Widget thành cây Render (Render Tree) và gửi lệnh vẽ xuống Engine.
+3. **Engine (Skia/Impeller)** gọi các API đồ họa cấp thấp (OpenGL/Metal/Vulkan) để rasterize (vẽ) thành các điểm ảnh trên màn hình.
 
 ### 6.3. Widget là gì?
 
@@ -194,15 +200,32 @@ MaterialApp
 Không phải mọi dự án đều bắt buộc Material; Flutter còn có Cupertino và widget nền
 tảng. Trong khóa này ta chọn Material 3 để có hệ thống nhất quán cho người mới.
 
-### 6.6. Hot reload và hot restart
+### 6.6. Hot reload, Hot restart và Cơ chế biên dịch (JIT vs AOT)
 
-Hot reload nạp thay đổi mã vào chương trình đang chạy và cố giữ state. Nó phù hợp
+Hot reload nạp thay đổi mã vào chương trình đang chạy và cố giữ state (trạng thái). Nó phù hợp
 đổi text, padding, màu hoặc thân build. Hot restart khởi chạy lại logic Dart từ
 `main`, vì vậy state trong bộ nhớ mất. Full restart/build cần khi thay đổi phần native,
 dependency hoặc cấu hình mà hot reload không áp dụng được.
 
 Thí nghiệm: tăng counter lên 3, đổi màu rồi hot reload—counter thường còn 3. Hot
 restart—counter trở về giá trị ban đầu. Đây là cách quan sát, không chỉ học định nghĩa.
+
+> [!TIP]
+> **Deep Dive: Tại sao Hot Reload lại nhanh đến vậy? (JIT vs AOT)**
+> 
+> Sức mạnh của Dart nằm ở việc nó hỗ trợ đồng thời hai cơ chế biên dịch:
+> 
+> 1. **JIT (Just-In-Time Compilation):** Khi bạn chạy ứng dụng ở chế độ Debug (lúc đang code), Dart sử dụng trình biên dịch JIT. Mã nguồn được biên dịch và chạy ngay lập tức. JIT cho phép Máy ảo Dart (Dart VM) tiêm (inject) các dòng code mới vào ứng dụng đang chạy chỉ trong chưa tới 1 giây (đó chính là phép màu của **Hot Reload**). Điểm yếu là app chạy chậm hơn và file lớn hơn.
+> 
+> 2. **AOT (Ahead-Of-Time Compilation):** Khi bạn build ứng dụng để đưa lên App Store / Google Play (chế độ Release), Dart sẽ biên dịch toàn bộ mã nguồn thành **mã máy nguyên thủy (Native ARM Code)**. Ở chế độ này, sẽ không có Dart VM, không có Hot Reload, nhưng bù lại ứng dụng sẽ có tốc độ khởi động siêu nhanh và hiệu năng tối đa.
+
+### 6.7. Giải phẫu dự án (Project Anatomy)
+
+Khi chạy `flutter create`, công cụ CLI sẽ sinh ra cấu trúc thư mục tiêu chuẩn. Việc hiểu rõ cấu trúc này là bắt buộc đối với một kỹ sư Flutter:
+
+- **`lib/`**: Nơi chứa toàn bộ mã nguồn Dart của bạn. File `main.dart` là điểm bắt đầu.
+- **`pubspec.yaml`**: "Trái tim" của dự án. Quản lý metadata (tên, phiên bản), cấu hình tài nguyên (hình ảnh, fonts), và đặc biệt là các **dependencies** (thư viện bên ngoài). Khi bạn thêm thư viện, bạn chạy `flutter pub get` để tải chúng về.
+- **`android/`, `ios/`, `web/`, `windows/`**: Các thư mục chứa mã nguồn Native tương ứng. Khi Engine biên dịch (AOT), nó sẽ nhúng thư mục `lib/` vào các project Native này để tạo ra file cài đặt (`.apk`, `.ipa`). Thông thường, bạn hiếm khi chạm vào đây trừ khi cần cấp quyền hệ thống (Camera, Internet) hoặc tích hợp thư viện thuần Native.
 
 ## 7. CÚ PHÁP VÀ NGUYÊN LÝ
 
