@@ -1,0 +1,9 @@
+name: dart_foundations
+description: Vi du Dart cho hoc phan Student Life Companion.
+version: 1.0.0
+environment:
+  sdk: ^3.12.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0
